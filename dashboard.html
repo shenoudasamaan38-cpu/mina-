@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SHENOUDACONTROL - لوحة التحكم</title>
+    <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* تنسيقات داخلية مؤقتة لحين إرسال admin.css */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+        .container { 
+            max-width: 1400px; 
+            margin: 0 auto; 
+            padding: 20px; 
+        }
+        .top-bar { 
+            background: linear-gradient(90deg, #2c3e50, #4a6491);
+            color: white; 
+            padding: 20px 30px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        .logo { 
+            font-size: 28px; 
+            font-weight: bold; 
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .logo i {
+            color: #3498db;
+            font-size: 32px;
+        }
+        .user-info { 
+            display: flex; 
+            align-items: center; 
+            gap: 20px; 
+        }
+        .main-content { 
+            display: flex; 
+            gap: 30px; 
+            margin-top: 20px; 
+        }
+        .sidebar { 
+            width: 280px; 
+            background: white; 
+            padding: 25px; 
+            border-radius: 12px; 
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            position: sticky;
+            top: 20px;
+            height: fit-content;
+        }
+        .content { 
+            flex: 1; 
+            min-width: 0;
+        }
+        .btn { 
+            padding: 12px 24px; 
+            border: none; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            font-weight: bold; 
+            font-size: 16px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .btn-primary { 
+            background: linear-gradient(45deg, #3498db, #2980b9); 
+            color: white; 
+        }
+        .btn-primary:hover {
+            background: linear-gradient(45deg, #2980b9, #3498db);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+        .btn-danger { 
+            background: linear-gradient(45deg, #e74c3c, #c0392b); 
+            color: white; 
+        }
+        .btn-danger:hover {
+            background: linear-gradient(45deg, #c0392b, #e74c3c);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.3);
+        }
+        .card { 
+            background: white; 
+            padding: 30px; 
+            border-radius: 12px; 
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08); 
+            margin-bottom: 30px; 
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+        
+        /* النافذة المنبثقة */
+        .modal { 
+            display: none; 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+            background: rgba(0,0,0,0.7); 
+            z-index: 2000; 
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+        .modal-content { 
+            background: white; 
+            width: 90%; 
+            max-width: 600px; 
+            max-height: 85vh;
+            border-radius: 15px; 
+            box-shadow: 0 25px 50px rgba(0,0,0,0.25);
+            overflow: hidden;
+            animation: slideUp 0.4s ease;
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        
+        .modal-header {
+            background: linear-gradient(90deg, #2c3e50, #4a6491);
+            color: white;
+            padding: 25px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .modal-header h3 {
+            margin: 0;
+            font-size: 22px;
+            font-weight: 600;
+        }
+        .close-modal-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        .close-modal-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: rotate(90deg);
+        }
+        .modal-body {
+            padding: 30px;
+            overflow-y: auto;
+            max-height: 60vh;
+        }
+        
+        /* التنسيقات الإضافية */
+        .form-group {
+            margin-bottom: 25px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 16px;
+        }
+        .form-control {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+            font-family: inherit;
+        }
+        .form-control:focus {
+            outline: none;
+            border-color: #3498db;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+        textarea.form-control {
+            min-height: 120px;
+            resize: vertical;
+        }
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+            margin-top: 30px;
+            padding-top: 25px;
+            border-top: 2px solid #f1f1f1;
+        }
+        .btn-cancel {
+            background: #95a5a6;
+            color: white;
+        }
+        .btn-cancel:hover {
+            background: #7f8c8d;
+        }
+        .btn-save {
+            background: linear-gradient(45deg, #2ecc71, #27ae60);
+            color: white;
+        }
+        .btn-save:hover {
+            background: linear-gradient(45deg, #27ae60, #2ecc71);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(46, 204, 113, 0.3);
+        }
+        
+        /* تحسين القائمة الجانبية */
+        .sidebar h3 {
+            color: #2c3e50;
+            margin-bottom: 25px;
+            font-size: 22px;
+            text-align: center;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f1f1f1;
+        }
+        .menu {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+        .menu-btn {
+            width: 100%;
+            padding: 15px 20px;
+            border: none;
+            background: #f8f9fa;
+            color: #2c3e50;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            text-align: right;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.3s ease;
+        }
+        .menu-btn:hover {
+            background: #3498db;
+            color: white;
+            transform: translateX(-5px);
+        }
+        .menu-btn.active {
+            background: linear-gradient(90deg, #3498db, #2c3e50);
+            color: white;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+        
+        /* تحسين عرض البطاقات */
+        .items-container {
+            display: grid;
+            gap: 20px;
+        }
+        .item-card {
+            background: linear-gradient(135deg, #ffffff, #f8f9fa);
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 25px;
+            transition: all 0.3s ease;
+        }
+        .item-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border-color: #3498db;
+        }
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+        .item-title {
+            color: #2c3e50;
+            font-size: 20px;
+            font-weight: 700;
+            margin: 0;
+            flex: 1;
+        }
+        .item-meta {
+            display: flex;
+            gap: 15px;
+            color: #7f8c8d;
+            font-size: 14px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        .item-meta span {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(52, 152, 219, 0.1);
+            padding: 6px 12px;
+            border-radius: 20px;
+        }
+        .item-content {
+            color: #555;
+            line-height: 1.7;
+            margin-bottom: 20px;
+            font-size: 15px;
+        }
+        .item-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+        .action-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+        }
+        .edit-btn {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            color: white;
+        }
+        .edit-btn:hover {
+            background: linear-gradient(45deg, #2980b9, #3498db);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+        .delete-btn {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+            color: white;
+        }
+        .delete-btn:hover {
+            background: linear-gradient(45deg, #c0392b, #e74c3c);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3);
+        }
+        
+        /* الحالات الخاصة */
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: #3498db;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #7f8c8d;
+        }
+        .error {
+            text-align: center;
+            padding: 30px;
+            background: rgba(231, 76, 60, 0.1);
+            border: 2px solid #e74c3c;
+            border-radius: 10px;
+            color: #c0392b;
+        }
+        
+        /* التجاوب مع الموبايل */
+        @media (max-width: 1024px) {
+            .main-content {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+                position: static;
+            }
+        }
+        @media (max-width: 768px) {
+            .top-bar {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            .modal-content {
+                width: 95%;
+            }
+            .form-actions {
+                flex-direction: column;
+            }
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- شريط العنوان -->
+    <div class="top-bar">
+        <div class="logo">
+            <i class="fas fa-cogs"></i>
+            <div>SHENOUDACONTROL</div>
+        </div>
+        <div class="user-info">
+            <span>مرحباً، <strong>admin</strong></span>
+            <button onclick="logout()" class="btn btn-danger">
+                <i class="fas fa-sign-out-alt"></i> تسجيل خروج
+            </button>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- الشريط الجانبي -->
+        <div class="sidebar">
+            <h3><i class="fas fa-bars"></i> القائمة</h3>
+            <div class="menu">
+                <button onclick="showSection('articles')" class="menu-btn active">
+                    <i class="fas fa-newspaper"></i> المقالات
+                </button>
+                <button onclick="showSection('books')" class="menu-btn">
+                    <i class="fas fa-book"></i> الكتب
+                </button>
+                <button onclick="showSection('meetings')" class="menu-btn">
+                    <i class="fas fa-users"></i> اللقاءات الأسبوعية
+                </button>
+            </div>
+            
+            <div class="add-btn-container">
+                <button onclick="openAddForm('articles')" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> إضافة جديد (مقالات)
+                </button>
+            </div>
+        </div>
+
+        <!-- المحتوى الرئيسي -->
+        <div class="content">
+            <!-- قسم المقالات -->
+            <div id="articlesSection" class="section">
+                <div class="card">
+                    <h2 style="color: #2c3e50; margin-bottom: 20px;">
+                        <i class="fas fa-newspaper"></i> المقالات
+                        <span id="articlesCount" style="font-size: 14px; color: #7f8c8d;">(جاري التحميل...)</span>
+                    </h2>
+                    <div id="articlesList" style="min-height: 200px;">
+                        <div class="loading">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            <p>جاري تحميل المقالات...</p>
+                        </div>
+                    </div>
+                    
+                    <!-- زر إضافة مقال جديد -->
+                    <div style="text-align: center; margin-top: 30px;">
+                        <button onclick="openAddForm('articles')" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> إضافة مقال جديد
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- قسم الكتب -->
+            <div id="booksSection" class="section" style="display: none;">
+                <div class="card">
+                    <h2 style="color: #2c3e50; margin-bottom: 20px;">
+                        <i class="fas fa-book"></i> الكتب
+                        <span id="booksCount" style="font-size: 14px; color: #7f8c8d;">(جاري التحميل...)</span>
+                    </h2>
+                    <div id="booksList" style="min-height: 200px;">
+                        <div class="loading">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            <p>جاري تحميل الكتب...</p>
+                        </div>
+                    </div>
+                    
+                    <!-- زر إضافة كتاب جديد -->
+                    <div style="text-align: center; margin-top: 30px;">
+                        <button onclick="openAddForm('books')" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> إضافة كتاب جديد
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- قسم اللقاءات -->
+            <div id="meetingsSection" class="section" style="display: none;">
+                <div class="card">
+                    <h2 style="color: #2c3e50; margin-bottom: 20px;">
+                        <i class="fas fa-users"></i> اللقاءات الأسبوعية
+                        <span id="meetingsCount" style="font-size: 14px; color: #7f8c8d;">(جاري التحميل...)</span>
+                    </h2>
+                    <div id="meetingsList" style="min-height: 200px;">
+                        <div class="loading">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            <p>جاري تحميل اللقاءات...</p>
+                        </div>
+                    </div>
+                    
+                    <!-- زر إضافة لقاء جديد -->
+                    <div style="text-align: center; margin-top: 30px;">
+                        <button onclick="openAddForm('weekly-meetings')" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> إضافة لقاء جديد
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة إضافة/تعديل -->
+    <div id="addModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">إضافة جديد</h3>
+                <button onclick="closeModal()" class="close-modal-btn">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="modal-body">
+                <div id="modalForm">
+                    <!-- النموذج هيتم تعبئته بواسطة JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ملف JavaScript المعدل -->
+    <script src="admin.js"></script>
+    
+    <script>
+        // ===== دوال التحكم في الأقسام =====
+        function showSection(section) {
+            // تحديث القائمة الجانبية
+            document.querySelectorAll('.menu-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // إخفاء جميع الأقسام
+            document.querySelectorAll('.section').forEach(div => {
+                div.style.display = 'none';
+            });
+            
+            // إظهار القسم المطلوب
+            document.getElementById(section + 'Section').style.display = 'block';
+            
+            // تحميل بيانات القسم
+            if (section === 'articles' && typeof loadArticles === 'function') loadArticles();
+            else if (section === 'books' && typeof loadBooks === 'function') loadBooks();
+            else if (section === 'meetings' && typeof loadWeeklyMeetings === 'function') loadWeeklyMeetings();
+        }
+        
+        function logout() {
+            if (confirm('هل تريد تسجيل الخروج؟')) {
+                localStorage.removeItem('admin_token');
+                localStorage.removeItem('admin_user');
+                window.location.href = 'login.html';
+            }
+        }
+        
+        // ===== عند تحميل الصفحة =====
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('✅ لوحة التحكم جاهزة...');
+            
+            // تحميل المقالات افتراضياً
+            if (typeof loadArticles === 'function') {
+                loadArticles();
+            } else {
+                console.error('❌ دالة loadArticles غير موجودة!');
+            }
+            
+            // إغلاق النافذة عند النقر خارجها
+            const modal = document.getElementById('addModal');
+            if (modal) {
+                modal.addEventListener('click', function(e) {
+                    if (e.target === this) closeModal();
+                });
+            }
+            
+            // إغلاق النافذة بالزر ESC
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') closeModal();
+            });
+        });
+        
+        // ===== دالة إغلاق النافذة =====
+        function closeModal() {
+            const modal = document.getElementById('addModal');
+            if (modal) modal.style.display = 'none';
+        }
+    </script>
+</body>
+</html>
